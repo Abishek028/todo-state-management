@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>tasks. — Abishek S</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#1a1a2e;--ink2:#4a4a6a;--ink3:#9898b8;
+    --paper:#f8f7f2;--paper2:#eeeee6;--paper3:#e0dfda;
+    --accent:#e85d3a;--accent2:#f4a261;--accent3:#2ec4b6;
+    --strike:#c8c8e0;--r:6px;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --ink:#e8e8f8;--ink2:#a8a8c8;--ink3:#6868a0;
+      --paper:#1a1a2e;--paper2:#22223a;--paper3:#2a2a45;
+      --accent:#f4724a;--strike:#44447a;
+    }
+  }
+  body{background:var(--paper);font-family:'DM Mono',monospace;color:var(--ink);min-height:100vh;padding:0}
+  .app{max-width:640px;margin:0 auto;padding:2rem 1.5rem 4rem}
+  .brand{display:flex;align-items:baseline;gap:.5rem;margin-bottom:.25rem}
+  .brand-title{font-family:'DM Serif Display',serif;font-size:2.8rem;line-height:1;color:var(--accent);letter-spacing:-1px}
+  .brand-dot{font-family:'DM Serif Display',serif;font-size:2.8rem;color:var(--accent2)}
+  .brand-sub{font-size:.7rem;color:var(--ink3);letter-spacing:.15em;text-transform:uppercase;margin-bottom:2rem}
+  .input-row{display:flex;gap:.5rem;margin-bottom:1.5rem}
+  .task-input{flex:1;background:var(--paper2);border:1.5px solid var(--paper3);border-radius:var(--r);padding:.7rem 1rem;font-family:'DM Mono',monospace;font-size:.85rem;color:var(--ink);outline:none;transition:border-color .2s}
+  .task-input::placeholder{color:var(--ink3)}
+  .task-input:focus{border-color:var(--accent)}
+  .add-btn{background:var(--accent);color:#fff;border:none;border-radius:var(--r);padding:.7rem 1.2rem;font-family:'DM Mono',monospace;font-size:.85rem;font-weight:500;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
+  .add-btn:hover{background:#d44a29}
+  .add-btn:active{transform:scale(.97)}
+  .priority-row{display:flex;gap:.4rem;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center}
+  .pri-btn{background:var(--paper2);border:1.5px solid var(--paper3);border-radius:4px;padding:.3rem .75rem;font-family:'DM Mono',monospace;font-size:.72rem;color:var(--ink2);cursor:pointer;transition:all .15s;letter-spacing:.05em}
+  .pri-btn.active-p1{background:#e85d3a22;border-color:var(--accent);color:var(--accent)}
+  .pri-btn.active-p2{background:#f4a26122;border-color:var(--accent2);color:#c07820}
+  .pri-btn.active-p3{background:#2ec4b622;border-color:var(--accent3);color:var(--accent3)}
+  .stats-bar{display:flex;gap:1.5rem;margin-bottom:1.5rem;padding:.75rem 1rem;background:var(--paper2);border-radius:var(--r);border:1px solid var(--paper3)}
+  .stat{text-align:center}
+  .stat-n{font-size:1.4rem;font-family:'DM Serif Display',serif;color:var(--ink);line-height:1}
+  .stat-l{font-size:.65rem;color:var(--ink3);letter-spacing:.1em;text-transform:uppercase;margin-top:.1rem}
+  .stat-divider{width:1px;background:var(--paper3)}
+  .filters{display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap}
+  .filter-btn{background:none;border:1.5px solid var(--paper3);border-radius:4px;padding:.3rem .8rem;font-family:'DM Mono',monospace;font-size:.72rem;color:var(--ink3);cursor:pointer;transition:all .15s}
+  .filter-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .sort-row{display:flex;align-items:center;gap:.5rem;margin-bottom:1.25rem;flex-wrap:wrap}
+  .sort-label{font-size:.65rem;color:var(--ink3);letter-spacing:.1em;text-transform:uppercase}
+  .sort-btn{background:none;border:1.5px solid var(--paper3);border-radius:4px;padding:.25rem .6rem;font-size:.68rem;font-family:'DM Mono',monospace;color:var(--ink3);cursor:pointer;transition:all .15s}
+  .sort-btn.active{background:var(--paper3);color:var(--ink)}
+  .task-list{display:flex;flex-direction:column;gap:.5rem;min-height:80px}
+  .task-item{display:flex;align-items:flex-start;gap:.75rem;padding:.75rem 1rem;background:var(--paper2);border:1.5px solid var(--paper3);border-radius:var(--r);transition:opacity .2s;position:relative;overflow:hidden}
+  .task-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+  .task-item.p1::before{background:var(--accent)}
+  .task-item.p2::before{background:var(--accent2)}
+  .task-item.p3::before{background:var(--accent3)}
+  .task-item.done{opacity:.55}
+  .check-wrap{flex-shrink:0;margin-top:.1rem;cursor:pointer}
+  .checkbox{width:18px;height:18px;border:1.5px solid var(--paper3);border-radius:3px;background:var(--paper);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+  .task-item.done .checkbox{background:var(--ink3);border-color:var(--ink3)}
+  .checkbox-check{display:none;color:#fff;font-size:11px}
+  .task-item.done .checkbox-check{display:block}
+  .task-body{flex:1;min-width:0}
+  .task-text{font-size:.82rem;color:var(--ink);line-height:1.45;word-break:break-word}
+  .task-item.done .task-text{text-decoration:line-through;color:var(--ink3);text-decoration-color:var(--strike)}
+  .task-meta{display:flex;align-items:center;gap:.5rem;margin-top:.3rem;flex-wrap:wrap}
+  .task-date{font-size:.65rem;color:var(--ink3)}
+  .task-pri-badge{font-size:.6rem;padding:.1rem .4rem;border-radius:3px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+  .badge-p1{background:#e85d3a22;color:var(--accent)}
+  .badge-p2{background:#f4a26122;color:#c07820}
+  .badge-p3{background:#2ec4b622;color:var(--accent3)}
+  .task-actions{display:flex;gap:.3rem;flex-shrink:0;margin-top:.05rem}
+  .act-btn{background:none;border:none;cursor:pointer;color:var(--ink3);padding:.2rem;border-radius:3px;font-size:.8rem;transition:color .15s;line-height:1;display:flex;align-items:center}
+  .act-btn:hover.edit-btn{color:var(--ink)}
+  .act-btn:hover.del-btn{color:var(--accent)}
+  .edit-input{width:100%;background:var(--paper);border:1.5px solid var(--accent);border-radius:4px;padding:.3rem .5rem;font-family:'DM Mono',monospace;font-size:.82rem;color:var(--ink);outline:none}
+  .empty-state{text-align:center;padding:3rem 1rem;color:var(--ink3)}
+  .empty-icon{font-size:2.5rem;margin-bottom:.5rem}
+  .empty-text{font-size:.8rem;line-height:1.6}
+  .bulk-row{display:flex;gap:.5rem;justify-content:flex-end;margin-bottom:.75rem}
+  .bulk-btn{background:none;border:none;font-family:'DM Mono',monospace;font-size:.7rem;color:var(--ink3);cursor:pointer;padding:.2rem .4rem;border-radius:3px;transition:color .15s}
+  .bulk-btn:hover{color:var(--accent)}
+  .progress-wrap{margin-bottom:1.25rem}
+  .progress-bar{height:3px;background:var(--paper3);border-radius:2px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s cubic-bezier(.25,.1,.25,1)}
+  .progress-label{font-size:.65rem;color:var(--ink3);margin-bottom:.3rem;display:flex;justify-content:space-between}
+  .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--ink);color:var(--paper);padding:.6rem 1rem;border-radius:var(--r);font-size:.75rem;font-family:'DM Mono',monospace;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;z-index:99}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .footer{margin-top:2.5rem;text-align:center;font-size:.65rem;color:var(--ink3);letter-spacing:.05em}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand">
+    <span class="brand-title">tasks</span>
+    <span class="brand-dot">.</span>
+  </div>
+  <div class="brand-sub">Abishek S &mdash; task manager</div>
+
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-n" id="s-total">0</div><div class="stat-l">total</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><div class="stat-n" id="s-active">0</div><div class="stat-l">active</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><div class="stat-n" id="s-done">0</div><div class="stat-l">done</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat"><div class="stat-n" id="s-pct">0%</div><div class="stat-l">complete</div></div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-label"><span>progress</span><span id="prog-txt">0 of 0 tasks</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="input-row">
+    <input class="task-input" id="task-input" placeholder="what needs doing?" autocomplete="off"/>
+    <button class="add-btn" id="add-btn">+ add</button>
+  </div>
+  <div class="priority-row">
+    <span style="font-size:.68rem;color:var(--ink3);text-transform:uppercase;letter-spacing:.1em">priority:</span>
+    <button class="pri-btn active-p1" data-p="1">&#9679; high</button>
+    <button class="pri-btn" data-p="2">&#9679; medium</button>
+    <button class="pri-btn" data-p="3">&#9679; low</button>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-f="all">all</button>
+    <button class="filter-btn" data-f="active">active</button>
+    <button class="filter-btn" data-f="completed">completed</button>
+    <button class="filter-btn" data-f="high">&#9679; high</button>
+    <button class="filter-btn" data-f="medium">&#9679; medium</button>
+    <button class="filter-btn" data-f="low">&#9679; low</button>
+  </div>
+
+  <div class="sort-row">
+    <span class="sort-label">sort:</span>
+    <button class="sort-btn active" data-s="date">date</button>
+    <button class="sort-btn" data-s="priority">priority</button>
+    <button class="sort-btn" data-s="alpha">a–z</button>
+  </div>
+
+  <div class="bulk-row">
+    <button class="bulk-btn" id="btn-complete-all">check all</button>
+    <button class="bulk-btn" id="btn-clear-done">clear done</button>
+  </div>
+
+  <div class="task-list" id="task-list"></div>
+
+  <div class="footer">tasks persisted in your browser &mdash; data stays after reload</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY='abishek_tasks_v1';
+let tasks=[],filter='all',sort='date',selPri=1,toastTimer;
+
+function load(){try{tasks=JSON.parse(localStorage.getItem(KEY))||[];}catch{tasks=[]}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(tasks));}catch{}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+function getPriClass(p){return p==1?'p1':p==2?'p2':'p3'}
+function getPriLabel(p){return p==1?'high':p==2?'medium':'low'}
+
+function getFiltered(){
+  let list=[...tasks];
+  if(filter==='active') list=list.filter(t=>!t.done);
+  else if(filter==='completed') list=list.filter(t=>t.done);
+  else if(['high','medium','low'].includes(filter)) list=list.filter(t=>getPriLabel(t.priority)===filter);
+  if(sort==='priority') list.sort((a,b)=>a.priority-b.priority);
+  else if(sort==='alpha') list.sort((a,b)=>a.text.localeCompare(b.text));
+  else list.sort((a,b)=>b.createdAt-a.createdAt);
+  return list;
+}
+
+function updateStats(){
+  const total=tasks.length,done=tasks.filter(t=>t.done).length,active=total-done;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-active').textContent=active;
+  document.getElementById('s-done').textContent=done;
+  document.getElementById('s-pct').textContent=pct+'%';
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-txt').textContent=done+' of '+total+' tasks';
+}
+
+function escHtml(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+function renderTasks(){
+  const list=getFiltered();
+  const container=document.getElementById('task-list');
+  container.innerHTML='';
+  if(!list.length){
+    container.innerHTML=`<div class="empty-state"><div class="empty-icon">&#9744;</div><div class="empty-text">${tasks.length?'no tasks match this filter':'add your first task above'}</div></div>`;
+    return;
+  }
+  list.forEach(task=>{
+    const el=document.createElement('div');
+    el.className='task-item '+getPriClass(task.priority)+(task.done?' done':'');
+    el.dataset.id=task.id;
+    const d=new Date(task.createdAt);
+    const dateStr=d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+    el.innerHTML=`
+      <div class="check-wrap" data-action="toggle"><div class="checkbox"><span class="checkbox-check">&#10003;</span></div></div>
+      <div class="task-body">
+        <div class="task-text" data-action="edit-start">${escHtml(task.text)}</div>
+        <div class="task-meta">
+          <span class="task-date">${dateStr}</span>
+          <span class="task-pri-badge badge-${getPriClass(task.priority)}">${getPriLabel(task.priority)}</span>
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="act-btn edit-btn" data-action="edit-start" title="edit" aria-label="edit">&#9998;</button>
+        <button class="act-btn del-btn" data-action="delete" title="delete" aria-label="delete">&#128465;</button>
+      </div>`;
+    container.appendChild(el);
+  });
+}
+
+function render(){updateStats();renderTasks();}
+
+function addTask(){
+  const input=document.getElementById('task-input');
+  const text=input.value.trim();
+  if(!text){input.focus();return;}
+  tasks.push({id:uid(),text,done:false,priority:selPri,createdAt:Date.now()});
+  save();render();input.value='';input.focus();toast('task added');
+}
+
+function toggleTask(id){
+  const t=tasks.find(x=>x.id===id);if(t){t.done=!t.done;save();render();}
+}
+function deleteTask(id){
+  tasks=tasks.filter(x=>x.id!==id);save();render();toast('task removed');
+}
+function startEdit(id,el){
+  const t=tasks.find(x=>x.id===id);if(!t)return;
+  const textEl=el.querySelector('.task-text');
+  const orig=textEl.textContent;
+  const inp=document.createElement('input');
+  inp.className='edit-input';inp.value=orig;
+  textEl.replaceWith(inp);inp.focus();inp.select();
+  function commit(){
+    const v=inp.value.trim();
+    if(v&&v!==orig){t.text=v;save();toast('task updated');}
+    render();
+  }
+  inp.addEventListener('blur',commit);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')commit();if(e.key==='Escape')render();});
+}
+
+document.getElementById('task-list').addEventListener('click',e=>{
+  const item=e.target.closest('.task-item');if(!item)return;
+  const id=item.dataset.id;
+  const action=e.target.closest('[data-action]')?.dataset.action;
+  if(action==='toggle')toggleTask(id);
+  else if(action==='delete')deleteTask(id);
+  else if(action==='edit-start')startEdit(id,item);
+});
+
+document.getElementById('add-btn').addEventListener('click',addTask);
+document.getElementById('task-input').addEventListener('keydown',e=>{if(e.key==='Enter')addTask();});
+
+document.querySelectorAll('.pri-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    selPri=+btn.dataset.p;
+    document.querySelectorAll('.pri-btn').forEach(b=>b.className='pri-btn');
+    btn.className='pri-btn active-p'+selPri;
+  });
+});
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    filter=btn.dataset.f;
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');render();
+  });
+});
+document.querySelectorAll('.sort-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    sort=btn.dataset.s;
+    document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');render();
+  });
+});
+document.getElementById('btn-complete-all').addEventListener('click',()=>{
+  const allDone=tasks.every(t=>t.done);
+  tasks.forEach(t=>t.done=!allDone);save();render();toast(allDone?'all marked active':'all marked done');
+});
+document.getElementById('btn-clear-done').addEventListener('click',()=>{
+  const n=tasks.filter(t=>t.done).length;
+  tasks=tasks.filter(t=>!t.done);save();render();toast(n?n+' done task'+(n>1?'s':'')+' cleared':'nothing to clear');
+});
+
+load();
+if(!tasks.length){
+  tasks=[
+    {id:uid(),text:'Review project requirements document',done:false,priority:1,createdAt:Date.now()-5e6},
+    {id:uid(),text:'Set up development environment',done:true,priority:2,createdAt:Date.now()-4e6},
+    {id:uid(),text:'Write unit tests for the API',done:false,priority:2,createdAt:Date.now()-3e6},
+    {id:uid(),text:'Update the README with setup instructions',done:false,priority:3,createdAt:Date.now()-2e6},
+    {id:uid(),text:'Deploy to staging server',done:false,priority:1,createdAt:Date.now()-1e6},
+  ];save();
+}
+render();
+</script>
+</body>
+</html>
